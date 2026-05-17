@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Timeline</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #161b22 0%, #0d1117 100%);
+            border-bottom: 1px solid #30363d;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #58a6ff, #bc8cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: #8b949e;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .form-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .form-row input {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: #e6edf3;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-row input:focus {
+            border-color: #58a6ff;
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+        }
+
+        .form-row input::placeholder { color: #484f58; }
+
+        .btn-gerar {
+            background: linear-gradient(135deg, #238636, #2ea043);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-gerar:hover { opacity: 0.85; transform: translateY(-1px); }
+        .btn-gerar:active { transform: translateY(0); }
+
+        .erro {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.4);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            color: #f85149;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .resumo {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .resumo h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .resumo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .resumo-item {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .resumo-ano {
+            font-size: 0.8rem;
+            color: #8b949e;
+            display: block;
+        }
+
+        .resumo-qtd {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #58a6ff;
+            display: block;
+        }
+
+        .total-badge {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            border-radius: 20px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.85rem;
+            color: #58a6ff;
+            font-weight: 600;
+            margin-left: 0.75rem;
+        }
+
+        .usuario-titulo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .usuario-titulo h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e6edf3;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #58a6ff, #bc8cff, #3fb950);
+            border-radius: 1px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+            animation: fadeSlide 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateX(-10px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        .timeline-item:nth-child(1)  { animation-delay: 0.05s; }
+        .timeline-item:nth-child(2)  { animation-delay: 0.10s; }
+        .timeline-item:nth-child(3)  { animation-delay: 0.15s; }
+        .timeline-item:nth-child(4)  { animation-delay: 0.20s; }
+        .timeline-item:nth-child(5)  { animation-delay: 0.25s; }
+        .timeline-item:nth-child(6)  { animation-delay: 0.30s; }
+        .timeline-item:nth-child(7)  { animation-delay: 0.35s; }
+        .timeline-item:nth-child(8)  { animation-delay: 0.40s; }
+        .timeline-item:nth-child(9)  { animation-delay: 0.45s; }
+        .timeline-item:nth-child(10) { animation-delay: 0.50s; }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2.45rem;
+            top: 1.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #58a6ff;
+            border: 2px solid #0d1117;
+            box-shadow: 0 0 8px rgba(88, 166, 255, 0.5);
+        }
+
+        .repo-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .repo-card:hover {
+            border-color: #58a6ff;
+            transform: translateX(4px);
+        }
+
+        .repo-topo {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .repo-nome {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #58a6ff;
+            text-decoration: none;
+        }
+
+        .repo-nome:hover { text-decoration: underline; }
+
+        .repo-data {
+            font-size: 0.8rem;
+            color: #8b949e;
+            white-space: nowrap;
+            padding-top: 0.2rem;
+        }
+
+        .repo-descricao {
+            font-size: 0.9rem;
+            color: #8b949e;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .repo-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .tag-lang {
+            background: rgba(188, 140, 255, 0.15);
+            color: #bc8cff;
+            border: 1px solid rgba(188, 140, 255, 0.3);
+        }
+
+        .tag-estrelas {
+            background: rgba(210, 153, 34, 0.15);
+            color: #e3b341;
+            border: 1px solid rgba(210, 153, 34, 0.3);
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 3rem;
+            color: #8b949e;
+        }
+
+        .vazio svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #484f58;
+            font-size: 0.82rem;
+            border-top: 1px solid #21262d;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>GitHub Timeline</h1>
+    <p>Visualize o historico de repositorios publicos de qualquer usuario</p>
+</header>
+
+<div class="container">
+    <div class="form-card">
+        <form method="POST" action="/">
+            <div class="form-row">
+                <input
+                    type="text"
+                    name="usuario"
+                    placeholder="Nome de usuario do GitHub (ex: torvalds)"
+                    value="{{.Usuario}}"
+                    autocomplete="off"
+                    autofocus
+                    required
+                />
+                <button type="submit" class="btn-gerar">Gerar Timeline</button>
+            </div>
+        </form>
+    </div>
+
+    {{if .Erro}}
+    <div class="erro">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1a7 7 0 100 14A7 7 0 008 1zM7 4h2v5H7V4zm0 6h2v2H7v-2z"/>
+        </svg>
+        {{.Erro}}
+    </div>
+    {{end}}
+
+    {{if .Repositorios}}
+    <div class="usuario-titulo">
+        <h2>{{.Usuario}}</h2>
+        <span class="total-badge">{{.Total}} repositorios</span>
+    </div>
+
+    {{if .ResumoPorAno}}
+    <div class="resumo">
+        <h2>Repositorios por ano</h2>
+        <div class="resumo-grid">
+            {{range .ResumoPorAno}}
+            <div class="resumo-item">
+                <span class="resumo-ano">{{.Ano}}</span>
+                <span class="resumo-qtd">{{.Quantidade}}</span>
+            </div>
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+
+    <div class="timeline">
+        {{range .Repositorios}}
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="repo-card">
+                <div class="repo-topo">
+                    <a href="{{.URL}}" target="_blank" rel="noopener" class="repo-nome">{{.Nome}}</a>
+                    <span class="repo-data">{{.CriadoEm.Format "02 Jan 2006"}}</span>
+                </div>
+                {{if .Descricao}}
+                <p class="repo-descricao">{{.Descricao}}</p>
+                {{else}}
+                <p class="repo-descricao" style="font-style:italic;opacity:0.5">Sem descricao</p>
+                {{end}}
+                <div class="repo-meta">
+                    {{if .Linguagem}}
+                    <span class="tag tag-lang">{{.Linguagem}}</span>
+                    {{end}}
+                    {{if gt .Estrelas 0}}
+                    <span class="tag tag-estrelas">&#9733; {{.Estrelas}}</span>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        {{end}}
+    </div>
+
+    {{else if .Usuario}}
+    <div class="vazio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4"/>
+        </svg>
+        <p>Nenhum repositorio publico encontrado para <strong>{{.Usuario}}</strong></p>
+    </div>
+    {{end}}
+</div>
+
+<footer>
+    GitHub Timeline &mdash; Dados via GitHub REST API v3 Code by G.Buck
+</footer>
+
+</body>
+</html>

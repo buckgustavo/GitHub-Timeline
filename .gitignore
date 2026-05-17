@@ -1,0 +1,19 @@
+# binários
+github-timeline
+*.exe
+
+# ambiente
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
